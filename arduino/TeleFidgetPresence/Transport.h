@@ -36,10 +36,11 @@ inline void loop() {
     app::onPeerConnected();
   }
 
-  uint8_t pkt[256];
+  OSCMessage m;
+  uint8_t scratch[256];
   size_t len = 0;
-  if (peerNow && app::takeSendDue() && app::buildOutgoingOsc(pkt, sizeof(pkt), len) && len > 0) {
-    const bool ok = husosc::sendRawToPeer(pkt, len);
+  if (peerNow && app::takeSendDue() && app::buildOutgoingOsc(m)) {
+    const bool ok = husosc::sendOscToPeer(m, scratch, sizeof(scratch), len);
     app::onSendResult(ok);
   }
 

@@ -2,9 +2,9 @@
 
 #include <Arduino.h>
 #include <Ticker.h>
+#include <OSCMessage.h>
 
 #include "FlashPin.h"
-#include "OscLite.h"
 #include "HusarnetConfig.h"
 
 // App-specific behavior only:
@@ -41,16 +41,18 @@ inline void onPeerConnected() {
   g_sendTicker.attach_ms(HUSARNET_SEND_PERIOD_MS, sendTick);
 }
 
-inline void onOscMessage(const osclite::MessageView &msg) {
+inline void onOscMessage(OSCMessage &msg) {
+  if (msg.hasError()) return;
+
   Serial.print("OSC recv ");
-  Serial.print(msg.address);
-  Serial.print(" ");
-  Serial.println(msg.typeTags ? msg.typeTags : "");
+  Serial.println(msg.getAddress());
 
   // If first arg is int32, flash that many times.
-  int32_t v = 0;
-  if (osclite::argInt32(msg, 0, v) && v > 0) {
-    flashpin::flashPin(LED_BUILTIN, (uint16_t)v, (uint16_t)APP_BLINK_ON_MS, (uint16_t)APP_BLINK_OFF_MS);
+  if (msg.size() >= 1 && msg.isInt(0)) {
+    const int32_t v = msg.getInt(0);
+    if (v > 0) {
+      flashpin::flashPin(LED_BUILTIN, (uint16_t)v, (uint16_t)APP_BLINK_ON_MS, (uint16_t)APP_BLINK_OFF_MS);
+    }
   }
 }
 
@@ -60,15 +62,11 @@ inline bool takeSendDue() {
   return true;
 }
 
-inline bool buildOutgoingOsc(uint8_t *out, size_t cap, size_t &outLen) {
-  outLen = 0;
-  if (!out || cap < 32) return false;
-
-  osclite::Builder b;
-  if (!b.begin(out, cap, "/count")) return false;
-  if (!b.addInt32(g_counter)) return false;
-  outLen = b.end();
-  if (outLen == 0) return false;
+inline bool buildOutgoingOsc(OSCMessage &msg) {
+  msg.empty();
+  msg.setAddress("/count");
+  msg.add((int32_t)g_counter);
+  if (msg.hasError()) return false;
 
   g_counter++;
   if (g_counter > 5) g_counter = 1;
