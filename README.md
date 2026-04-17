@@ -5,5 +5,7 @@ This is a project to make interconnected digital fidget boards, based on ESP32 f
 
 https://www.adafruit.com/product/3343
 
+https://learn.adafruit.com/adafruit-crickit-creative-robotic-interactive-construction-kit/arduino-code
+
 - it uses husarnet for peer-to-peer connection between the devices.
 - UDP over OSC communication
