@@ -1,0 +1,5 @@
+.DS_Store
+
+# Arduino WiFi credentials (local secrets)
+arduino/TeleFidgetPresence/WifiSecrets.h
+
