@@ -2,6 +2,7 @@
 #include <AsyncTimer.h>
 
 #include "FlashPin.h"
+#include "CrickitCapTouch.h"
 #include "HusarnetUdpOsc.h"
 #include "HusarnetConfig.h"
 #include <OSCMessage.h>
@@ -67,6 +68,8 @@ void setup() {
   digitalWrite(LED_BUILTIN, LOW);
   flashpin::flashPin(LED_BUILTIN, 2, 50, 50);
 
+  crickit_touch::setup();
+
   husosc::onRaw(onRawPacket);
   husosc::onOsc(onOscReceived);
   husosc::setup();
@@ -76,6 +79,8 @@ void setup() {
 
 void loop() {
   husosc::loop();
+
+  crickit_touch::poll();
 
   // Start periodic sending only once peer is connected.
   if (!g_peerLatched && husosc::peerConnected()) {
